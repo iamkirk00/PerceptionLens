@@ -113,13 +113,10 @@ prototype/                 zero-dependency web prototype (live preview + capture
 5. **Later.** Preset "perception profiles" (Horizon Moon, Alpine, City Skyline),
    video support, share-ready before/after export.
 
-## Transplanting this into its own repo
+## History
 
-This project intentionally lives on an orphan branch with no history from the
-host repo. To move it to a fresh repo:
-
-```bash
-git fetch origin claude/landscape-perception-camera-filter-nqxphn
-git push git@github.com:<you>/perception-lens.git \
-  origin/claude/landscape-perception-camera-filter-nqxphn:refs/heads/main
-```
+This project was prototyped on an orphan branch of
+[iamkirk00/Iceberg](https://github.com/iamkirk00/Iceberg)
+(`claude/landscape-perception-camera-filter-nqxphn`) and now lives here in its
+own repo. Pushes to `main` auto-deploy the prototype to GitHub Pages via
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml).
