@@ -15,7 +15,9 @@
   #topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 5;
     display: flex; align-items: center; justify-content: space-between;
-    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+    padding: calc(env(safe-area-inset-top) + 10px)
+             calc(env(safe-area-inset-right) + 16px) 10px
+             calc(env(safe-area-inset-left) + 16px);
     background: linear-gradient(rgba(11,14,20,.75), transparent);
     pointer-events: none;
   }
@@ -35,7 +37,7 @@
   .row { display: flex; align-items: center; gap: 12px; }
   .row label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
     opacity: .7; width: 44px; flex: none; }
-  input[type=range] { flex: 1; accent-color: #7fb4ff; height: 28px; }
+  input[type=range] { flex: 1; accent-color: #7fb4ff; height: 32px; }
 
   #modes { display: flex; background: rgba(20,26,38,.7); border-radius: 12px;
     padding: 3px; gap: 3px; border: 1px solid rgba(255,255,255,.1); }
@@ -60,7 +62,42 @@
   #spacer { width: 76px; }
 
   #hint {
-    text-align: center; font-size: 12px; opacity: .75; min-height: 15px;
+    text-align: center; font-size: 12px; opacity: 0; min-height: 15px;
+    transition: opacity .4s;
+  }
+
+  /* Landscape: shooting orientation. The full-width bottom stack would cover
+     a third of the (short) frame, so controls split into a compact glass
+     panel bottom-left and a camera-style rail on the right. */
+  @media (orientation: landscape) {
+    #controls {
+      left: calc(env(safe-area-inset-left) + 12px);
+      right: auto;
+      bottom: calc(env(safe-area-inset-bottom) + 12px);
+      width: min(46vw, 340px);
+      padding: 12px 14px;
+      gap: 8px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.08);
+      /* no backdrop-filter: it would become the containing block for the
+         fixed-position #actionRow rail and trap it inside this panel */
+      background: rgba(11,14,20,.72);
+    }
+    #hint { text-align: left; }
+    #actionRow {
+      position: fixed; top: 0; bottom: 0; right: 0; left: auto;
+      flex-direction: column; justify-content: center; gap: 18px;
+      padding: 12px 0;
+      padding-right: calc(env(safe-area-inset-right) + 16px);
+      padding-left: 24px;
+      background: linear-gradient(to left, rgba(11,14,20,.7), transparent);
+    }
+    #shutter { order: 1; width: 62px; height: 62px; }
+    #rawBtn { order: 2; padding: 10px 12px; }
+    #spacer { display: none; }
+    #toast {
+      bottom: auto; top: calc(env(safe-area-inset-top) + 60px);
+    }
   }
 
   #startOverlay, #errOverlay {

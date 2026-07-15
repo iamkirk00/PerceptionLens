@@ -214,14 +214,23 @@ function toast(msg) {
   toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 2600);
 }
 
+let hintTimer = 0;
+function showHint(msg, ms = 3200) {
+  const h = $('hint');
+  h.textContent = msg;
+  h.style.opacity = '.8';
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => { h.style.opacity = '0'; }, ms);
+}
+
 function setMode(mode) {
   state.mode = mode;
   $('modeMoon').classList.toggle('active', mode === 'moon');
   $('modeRidge').classList.toggle('active', mode === 'ridge');
   $('sizeRow').style.display = mode === 'moon' ? 'flex' : 'none';
-  $('hint').textContent = mode === 'moon'
+  showHint(mode === 'moon'
     ? 'Tap the moon (or any distant subject) to place the lens'
-    : 'Drag to set the horizon line at the base of the mountains';
+    : 'Drag to set the horizon line at the base of the mountains');
   state.guideUntil = performance.now() + 2000;
 }
 
@@ -275,6 +284,7 @@ $('startBtn').addEventListener('click', async () => {
     await startCamera();
     $('startOverlay').style.display = 'none';
     state.guideUntil = performance.now() + 3000;
+    showHint('Tap the moon (or any distant subject) to place the lens', 4500);
   } catch (err) {
     $('startOverlay').style.display = 'none';
     $('errOverlay').style.display = 'flex';
