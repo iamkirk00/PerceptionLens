@@ -122,6 +122,53 @@
     border-radius: 10px; padding: 8px 14px; font-size: 13px; opacity: 0;
     transition: opacity .3s; pointer-events: none; white-space: nowrap;
   }
+
+  /* Post-capture review (ridge mode): Standard vs Amplified */
+  #review {
+    position: fixed; inset: 0; z-index: 12; display: none; flex-direction: column;
+    background: #0b0e14;
+    padding: calc(env(safe-area-inset-top) + 14px)
+             calc(env(safe-area-inset-right) + 14px)
+             calc(env(safe-area-inset-bottom) + 14px)
+             calc(env(safe-area-inset-left) + 14px);
+    gap: 12px;
+  }
+  #reviewPanels {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px;
+    overflow: auto;
+  }
+  #review figure {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px;
+    align-items: center; justify-content: center;
+  }
+  #review figcaption {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .1em; opacity: .75;
+    display: flex; align-items: center; gap: 8px;
+  }
+  #review figcaption #revBoost {
+    font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: 0;
+    background: rgba(127,180,255,.18); color: #bcd6ff;
+    border-radius: 999px; padding: 2px 9px;
+  }
+  #review canvas {
+    max-width: 100%; max-height: 100%; object-fit: contain;
+    border-radius: 12px; border: 1px solid rgba(255,255,255,.1);
+    background: #05070c;
+  }
+  #reviewBtns { display: flex; gap: 10px; align-items: stretch; }
+  #reviewBtns button {
+    flex: 1; border: 0; border-radius: 12px; padding: 14px 10px; cursor: pointer;
+    font-size: 13px; font-weight: 700; letter-spacing: .02em;
+    background: rgba(20,26,38,.9); color: #e8ecf4; border: 1px solid rgba(255,255,255,.14);
+  }
+  #reviewBtns button:active { background: #2b3a55; }
+  #revImprove { background: #2b3a55; }
+  #revImprove:disabled { opacity: .45; cursor: default; }
+  #revSave { background: #7fb4ff; color: #0b0e14; border-color: transparent; }
+
+  @media (orientation: landscape) {
+    #reviewPanels { flex-direction: row; }
+  }
 </style>
 </head>
 <body>
@@ -133,7 +180,7 @@
   </div>
 
   <div id="controls">
-    <div id="hint">Tap the moon (or any distant subject) to place the lens</div>
+    <div id="hint">Finding the moon automatically — tap to place it yourself</div>
     <div id="modes">
       <button id="modeMoon" class="active">🌕 Moon</button>
       <button id="modeRidge">🏔 Ridge</button>
@@ -151,6 +198,24 @@
 
   <div id="flash"></div>
   <div id="toast"></div>
+
+  <div id="review">
+    <div id="reviewPanels">
+      <figure>
+        <figcaption>Standard</figcaption>
+        <canvas id="revStd"></canvas>
+      </figure>
+      <figure>
+        <figcaption>Amplified <span id="revBoost">2.0×</span></figcaption>
+        <canvas id="revAmp"></canvas>
+      </figure>
+    </div>
+    <div id="reviewBtns">
+      <button id="revRetake">Retake</button>
+      <button id="revImprove">Improve enhancement</button>
+      <button id="revSave">Save amplified</button>
+    </div>
+  </div>
 
   <div id="startOverlay">
     <h1>🌄 Perception Lens</h1>
