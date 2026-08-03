@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0e14">
+<title>Perception Lens — prototype</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: #0b0e14; color: #e8ecf4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #stage { position: fixed; inset: 0; touch-action: none; }
+  #view { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  #topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(env(safe-area-inset-top) + 10px)
+             calc(env(safe-area-inset-right) + 16px) 10px
+             calc(env(safe-area-inset-left) + 16px);
+    background: linear-gradient(rgba(11,14,20,.75), transparent);
+    pointer-events: none;
+  }
+  #topbar .brand { font-size: 14px; font-weight: 600; letter-spacing: .04em; opacity: .9; }
+  #boostBadge {
+    font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700;
+    background: rgba(20,26,38,.7); border: 1px solid rgba(255,255,255,.15);
+    border-radius: 999px; padding: 4px 12px; backdrop-filter: blur(6px);
+  }
+
+  #controls {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    padding: 12px 16px calc(env(safe-area-inset-bottom) + 14px);
+    background: linear-gradient(transparent, rgba(11,14,20,.85) 40%);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .row label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+    opacity: .7; width: 44px; flex: none; }
+  input[type=range] { flex: 1; accent-color: #7fb4ff; height: 32px; }
+
+  #modesRow { display: flex; gap: 8px; align-items: stretch; }
+  #modes { flex: 1; display: flex; background: rgba(20,26,38,.7); border-radius: 12px;
+    padding: 3px; gap: 3px; border: 1px solid rgba(255,255,255,.1); }
+  #modes button {
+    flex: 1; border: 0; background: transparent; color: #aeb8cc;
+    font-size: 13px; font-weight: 600; padding: 8px 0; border-radius: 9px; cursor: pointer;
+  }
+  #modes button.active { background: #2b3a55; color: #fff; }
+  #autoBtn {
+    border: 1px solid rgba(255,255,255,.15); background: rgba(20,26,38,.7);
+    color: #aeb8cc; border-radius: 12px; padding: 0 14px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  #autoBtn.active { background: #27433a; border-color: #3fae72; color: #c9f5dc; }
+
+  #actionRow { display: flex; align-items: center; justify-content: space-between; }
+  #rawBtn {
+    border: 1px solid rgba(255,255,255,.25); background: rgba(20,26,38,.7);
+    color: #e8ecf4; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+    border-radius: 10px; padding: 12px 16px; cursor: pointer; user-select: none; -webkit-user-select: none;
+  }
+  #rawBtn:active { background: #445; }
+  #shutter {
+    width: 68px; height: 68px; border-radius: 50%; border: 4px solid #fff;
+    background: rgba(255,255,255,.25); cursor: pointer; flex: none;
+  }
+  #shutter:active { background: #fff; }
+  #spacer { width: 76px; }
+
+  #hint {
+    text-align: center; font-size: 12px; opacity: 0; min-height: 15px;
+    transition: opacity .4s;
+  }
+
+  /* Landscape: shooting orientation. The full-width bottom stack would cover
+     a third of the (short) frame, so controls split into a compact glass
+     panel bottom-left and a camera-style rail on the right. */
+  @media (orientation: landscape) {
+    #controls {
+      left: calc(env(safe-area-inset-left) + 12px);
+      right: auto;
+      bottom: calc(env(safe-area-inset-bottom) + 12px);
+      width: min(46vw, 340px);
+      padding: 12px 14px;
+      gap: 8px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.08);
+      /* no backdrop-filter: it would become the containing block for the
+         fixed-position #actionRow rail and trap it inside this panel */
+      background: rgba(11,14,20,.72);
+    }
+    #hint { text-align: left; }
+    #actionRow {
+      position: fixed; top: 0; bottom: 0; right: 0; left: auto;
+      flex-direction: column; justify-content: center; gap: 18px;
+      padding: 12px 0;
+      padding-right: calc(env(safe-area-inset-right) + 16px);
+      padding-left: 24px;
+      background: linear-gradient(to left, rgba(11,14,20,.7), transparent);
+    }
+    #shutter { order: 1; width: 62px; height: 62px; }
+    #rawBtn { order: 2; padding: 10px 12px; }
+    #spacer { display: none; }
+    #toast {
+      bottom: auto; top: calc(env(safe-area-inset-top) + 60px);
+    }
+    #review.open { flex-direction: row; }
+    #reviewControls { width: 300px; justify-content: center;
+      padding-right: calc(env(safe-area-inset-right) + 16px); }
+  }
+
+  #startOverlay, #errOverlay {
+    position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px; text-align: center;
+    background: #0b0e14; padding: 32px;
+  }
+  #startOverlay h1 { font-size: 22px; }
+  #startOverlay p, #errOverlay p { font-size: 14px; line-height: 1.5; opacity: .8; max-width: 340px; }
+  #startBtn {
+    font-size: 16px; font-weight: 700; color: #0b0e14; background: #7fb4ff;
+    border: 0; border-radius: 12px; padding: 14px 28px; cursor: pointer;
+  }
+  #errOverlay { display: none; }
+
+  #flash { position: fixed; inset: 0; background: #fff; opacity: 0;
+    pointer-events: none; z-index: 8; transition: opacity .35s ease-out; }
+
+  /* Post-capture review: standard vs amplified compare + tuning */
+  #review { position: fixed; inset: 0; z-index: 11; display: none;
+    flex-direction: column; background: #07090e; }
+  #review.open { display: flex; }
+  #reviewStage { flex: 1; position: relative; min-height: 0; min-width: 0;
+    display: flex; align-items: center; justify-content: center; }
+  #reviewCanvas { max-width: 100%; max-height: 100%; touch-action: none; }
+  #reviewBar { position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+    display: flex; justify-content: center;
+    padding-top: calc(env(safe-area-inset-top) + 10px); pointer-events: none; }
+  #abToggle { display: flex; background: rgba(20,26,38,.85); border-radius: 12px;
+    padding: 3px; gap: 3px; border: 1px solid rgba(255,255,255,.12);
+    pointer-events: auto; }
+  #abToggle button { border: 0; background: transparent; color: #aeb8cc;
+    font-size: 13px; font-weight: 600; padding: 8px 18px; border-radius: 9px;
+    cursor: pointer; }
+  #abToggle button.active { background: #2b3a55; color: #fff; }
+  #reviewControls { display: flex; flex-direction: column; gap: 10px;
+    padding: 10px 16px calc(env(safe-area-inset-bottom) + 14px);
+    background: rgba(11,14,20,.92); }
+  #reviewHint { text-align: center; font-size: 12px; opacity: .6; }
+  #reviewActions { display: flex; gap: 10px; }
+  #reviewActions button { flex: 1; border-radius: 12px; padding: 13px 0;
+    font-size: 14px; font-weight: 700; cursor: pointer; }
+  #discardBtn { background: rgba(20,26,38,.8); color: #e8ecf4;
+    border: 1px solid rgba(255,255,255,.2); }
+  #saveBtn { background: #7fb4ff; color: #0b0e14; border: 0; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 190px; transform: translateX(-50%);
+    z-index: 9; background: rgba(20,26,38,.9); border: 1px solid rgba(255,255,255,.15);
+    border-radius: 10px; padding: 8px 14px; font-size: 13px; opacity: 0;
+    transition: opacity .3s; pointer-events: none; white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+  <div id="stage"><canvas id="view"></canvas></div>
+
+  <div id="topbar">
+    <div class="brand">PERCEPTION&nbsp;LENS</div>
+    <div id="boostBadge">2.0×</div>
+  </div>
+
+  <div id="controls">
+    <div id="hint">Tap the moon (or any distant subject) to place the lens</div>
+    <div id="modesRow">
+      <div id="modes">
+        <button id="modeMoon" class="active">🌕 Moon</button>
+        <button id="modeRidge">🏔 Ridge</button>
+      </div>
+      <button id="autoBtn" class="active">✨ Auto</button>
+    </div>
+    <div class="row"><label>Boost</label>
+      <input id="boost" type="range" min="1" max="3.5" step="0.05" value="2"></div>
+    <div class="row" id="sizeRow"><label>Size</label>
+      <input id="size" type="range" min="0.05" max="0.3" step="0.005" value="0.14"></div>
+    <div id="actionRow">
+      <button id="rawBtn">HOLD&nbsp;RAW</button>
+      <button id="shutter" aria-label="Capture"></button>
+      <div id="spacer"></div>
+    </div>
+  </div>
+
+  <div id="flash"></div>
+  <div id="toast"></div>
+
+  <div id="review">
+    <div id="reviewStage">
+      <canvas id="reviewCanvas"></canvas>
+      <div id="reviewBar">
+        <div id="abToggle">
+          <button id="abStandard">Standard</button>
+          <button id="abAmplified" class="active">Amplified</button>
+        </div>
+      </div>
+    </div>
+    <div id="reviewControls">
+      <div id="reviewHint">Drag the photo to re-aim · tune the boost below</div>
+      <div class="row"><label>Boost</label>
+        <input id="reviewBoost" type="range" min="1" max="3.5" step="0.05" value="2"></div>
+      <div id="reviewActions">
+        <button id="discardBtn">Discard</button>
+        <button id="saveBtn">Save photo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="startOverlay">
+    <h1>🌄 Perception Lens</h1>
+    <p>Capture landscapes the way your eye sees them. The live preview shows
+       exactly what the saved photo will look like.</p>
+    <button id="startBtn">Start camera</button>
+    <p style="font-size:12px;opacity:.55">Requires camera permission · works best outdoors on a phone</p>
+  </div>
+
+  <div id="errOverlay">
+    <h1>😕 Camera unavailable</h1>
+    <p id="errMsg"></p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
