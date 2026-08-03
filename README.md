@@ -85,11 +85,15 @@ python3 -m http.server 8080
 ```
 
 On your phone: allow the camera, then
-- **Moon mode** — tap the moon (or any distant subject), drag the *Size* and
-  *Boost* sliders. A feathered magnified patch tracks live at 60 fps.
-- **Ridge mode** — drag the horizon line onto the base of the mountains; everything
-  above it is magnified toward the anchor, like telephoto compression.
-- **Shutter** — saves the full-resolution composited JPEG.
+- **Moon mode** — auto-locks onto the moon (the brightest compact disc in the
+  sky) and sizes the lens to fit. Tap to place it manually; **✨ Auto**
+  re-engages tracking. The feathered magnified patch renders live at 60 fps.
+- **Ridge mode** — auto-detects the skyline (shown as a dotted guide) and
+  anchors the amplification seam at the base of the ridge, so the mountains
+  grow like telephoto compression. Drag to override the seam.
+- **Shutter** — freezes a full-resolution frame and opens a review screen:
+  flip between **Standard** and **Amplified**, tune the boost, drag on the
+  photo to re-aim the effect, then save the composited JPEG.
 
 ## Repo layout
 
